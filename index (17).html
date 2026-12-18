@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campeonato · Todos contra todos (ida y vuelta)</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb;--accent:#15803d;--accent2:#0369a1;--gold:#b45309;--in:#f9fafb;--pill:#eef2ff;--pilltx:#3730a3;--ov:rgba(10,12,16,.55)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f12;--card:#171a1f;--ink:#e8eaed;--muted:#9aa2ad;--line:#2a2f37;--accent:#22c55e;--accent2:#38bdf8;--gold:#f59e0b;--in:#1f242b;--pill:#1e213a;--pilltx:#c7d2fe;--ov:rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:1.5rem;margin:0 0 2px}.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.chead{cursor:pointer;user-select:none}.chev{display:inline-block;transition:transform .15s;font-size:.75rem;color:var(--muted)}.collapsed .cbody{display:none}.collapsed h2{margin-bottom:0}.collapsed .chev{transform:rotate(-90deg)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px 13px;font-size:.85rem}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.pill{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pill);color:var(--pilltx)}
+.pill.live{background:var(--accent);color:#fff}
+.modal{display:none;position:fixed;inset:0;background:var(--ov);align-items:flex-start;justify-content:center;padding:28px 14px;overflow:auto;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:640px;width:100%}
+.lgfield{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--in);color:var(--ink);font-size:.95rem}
+.tbl{width:auto;border-collapse:collapse;font-size:.9rem}
+.tbl th,.tbl td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl th{font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:600}
+.tbl th:first-child,.tbl td.name{text-align:left;white-space:nowrap}
+.tbl td.name{font-weight:600}.tbl td.pts{font-weight:800;color:var(--accent)}
+.pos{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;background:var(--line);font-size:.75rem;font-weight:700;margin-right:6px}
+.tbl tbody tr.p1 .pos{background:var(--gold);color:#fff}.tbl tbody tr.p2 .pos{background:#9ca3af;color:#fff}.tbl tbody tr.plast .pos{background:#dc2626;color:#fff}.tbl tbody tr.plast td.name{color:#dc2626}.desc{font-size:.63rem;color:#dc2626;font-weight:700;margin-left:5px;white-space:nowrap}.champ{font-size:.63rem;color:var(--gold);font-weight:800;margin-left:6px;white-space:nowrap}
+.hint{font-size:.76rem;color:var(--muted);margin:10px 0 0}
+#scorers .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}#scorers .row:last-child{border:none}#scorers .g{font-weight:800;color:var(--accent)}#scorers .empty,#rosterView .none{color:var(--muted);font-size:.85rem}
+#rosterView{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){#rosterView{grid-template-columns:1fr}}
+#rosterView .t{border:1px solid var(--line);border-radius:10px;padding:10px 12px}#rosterView .tn{font-weight:700;margin-bottom:5px}#rosterView ol{margin:0;padding-left:22px;font-size:.85rem}#rosterView li{margin:2px 0}
+.jor{margin-bottom:16px}.jor:last-child{margin-bottom:0}
+.jor h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);margin:0 0 6px;border-bottom:2px solid var(--line);padding-bottom:5px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}.match:last-child{border:none}
+.side{font-size:.9rem}.side.home{text-align:right}.side.away{text-align:left}.side .tname{font-weight:600}.side .gl{color:var(--muted);font-size:.78rem;margin-top:3px;line-height:1.5}
+.ctr{text-align:center}.ctr .tm{font-size:.72rem;color:var(--muted);margin-bottom:2px}
+.score{font-weight:800;font-size:1.15rem;white-space:nowrap}.score.none{color:var(--muted);font-weight:600}
+.enbtn{margin-top:6px;font-size:.72rem;padding:5px 9px}
+.editor{grid-column:1 / -1;border:1px solid var(--accent);border-radius:12px;padding:14px;background:var(--in)}
+.editor .ttl{font-weight:700;text-align:center;margin-bottom:2px}.editor .tmttl{text-align:center;font-size:.76rem;color:var(--muted);margin-bottom:10px}
+.editor .scoreRow{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:6px}
+.editor .scoreRow input{width:58px;text-align:center;font-size:1.3rem;font-weight:800;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.editor .vs{color:var(--muted)}
+.editor .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}@media(max-width:520px){.editor .cols{grid-template-columns:1fr}}
+.col h4{font-size:.8rem;margin:0 0 7px;color:var(--muted)}.col .noneg{font-size:.78rem;color:var(--muted)}
+.goalrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}.goalrow .glab{font-size:.78rem;color:var(--muted);min-width:42px}
+.goalrow select{flex:1;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:.85rem}
+.sumhint{font-size:.72rem;color:var(--muted);text-align:center;margin:2px 0 0}
+.edacts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#rosterBody .team{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}#rosterBody .tn{width:100%;font-size:1rem;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);margin-bottom:8px}#rosterBody .pl{display:flex;gap:6px;margin-bottom:5px}#rosterBody .pl input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink)}
+#histList .h{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}#histList .when{font-size:.72rem;color:var(--muted)}#histList .lab{font-weight:700;margin:2px 0}#histList .det{font-size:.8rem;color:var(--muted)}#histList .empty{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏆 Campeonato</h1>
+<p class="sub">4 equipos · todos contra todos ida y vuelta · 12 partidos · 11:30–13:30</p>
+
+<section class="card" id="bar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<span id="role"><span class="pill">👁️ Solo lectura</span></span>
+<span class="acts" id="acts" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+<p id="msg" style="font-size:.8rem;color:var(--muted);width:100%;margin:0"></p>
+</section>
+
+<section class="card collapsible" data-key="pos">
+<h2 class="chead"><span class="chev">▾</span>📊 Tabla de posiciones <span id="prog" style="font-weight:400;font-size:.8rem;color:var(--muted)"></span></h2>
+<div class="cbody">
+<div style="overflow-x:auto"><table class="tbl"><thead><tr>
+<th>Equipo</th><th>Pts</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th>
+</tr></thead><tbody id="standings"></tbody></table></div>
+<p class="hint">Victoria = 2 pts · Empate = 1 pt · Derrota = 0. Desempate: puntos → diferencia de goles → goles a favor.</p>
+</div>
+</section>
+
+<section class="card collapsible" data-key="gol"><h2 class="chead"><span class="chev">▾</span>🏅 Goleadores</h2><div class="cbody"><div id="scorers"></div></div></section>
+<section class="card collapsible" data-key="eq"><h2 class="chead"><span class="chev">▾</span>👥 Equipos e integrantes</h2><div class="cbody"><div id="rosterView"></div></div></section>
+<section class="card"><h2>🥅 Partidos y goleadores</h2><div id="fixtures"></div></section>
+</div>
+
+<div class="modal" id="loginModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0" id="lg_title">🔑 Entrar</h2><button onclick="window.__closeLogin()">Cerrar</button></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<input id="lg_email" class="lgfield" type="email" placeholder="Correo" autocomplete="username">
+<input id="lg_pass" class="lgfield" type="password" placeholder="Contraseña" autocomplete="current-password">
+<p id="lg_hint" class="hint" style="margin:0"></p>
+<p id="lg_msg" style="font-size:.8rem;color:var(--muted);margin:0"></p>
+<button class="primary" id="lg_main">Entrar</button>
+<div id="lg_links" style="display:flex;flex-direction:column;gap:6px"></div>
+</div>
+</div></div>
+
+<div class="modal" id="signupModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">🆕 Crear cuenta de administrador</h2><button onclick="window.__closeSignup()">Cerrar</button></div>
+<p class="hint" style="margin-top:0">Usa el <b>correo que el organizador autorizó</b>. Si todavía no te autorizó, primero pídele que te agregue.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<input id="su_email" class="lgfield" type="email" placeholder="Tu correo autorizado" autocomplete="username">
+<input id="su_pass" class="lgfield" type="password" placeholder="Crea una contraseña (mín. 6)" autocomplete="new-password">
+<p id="su_msg" style="font-size:.8rem;color:var(--muted);margin:0"></p>
+<button class="primary" id="su_btn">Crear cuenta</button>
+</div>
+</div></div>
+
+<div class="modal" id="resetModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">🔑 Recuperar contraseña</h2><button onclick="window.__closeReset()">Cerrar</button></div>
+<p class="hint" style="margin-top:0">Escribe tu correo de administrador y te enviamos un enlace para cambiar la contraseña.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<input id="rs_email" class="lgfield" type="email" placeholder="Tu correo autorizado" autocomplete="username">
+<p id="rs_msg" style="font-size:.8rem;color:var(--muted);margin:0"></p>
+<button class="primary" id="rs_btn">Enviar enlace</button>
+</div>
+</div></div>
+
+<div class="modal" id="historyModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">📜 Historial de cambios</h2><button onclick="window.__closeHist()">Cerrar</button></div>
+<div id="histList"></div>
+</div></div>
+
+<div class="modal" id="rosterModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">⚙️ Equipos y jugadores</h2><button onclick="window.__closeRoster()">Cerrar</button></div>
+<div id="rosterBody"></div>
+<div class="edacts"><button class="primary" onclick="window.__saveRoster()">💾 Guardar equipos</button></div>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">👥 Administradores</h2><button onclick="window.__closeAdmin()">Cerrar</button></div>
+<p class="hint" style="margin-top:0">Agrega el <b>correo</b> de la persona. Luego ella entra a la página, toca "Crear cuenta nueva" con ese mismo correo y elige su contraseña. (No toca Firebase.)</p>
+<div id="adminList"></div>
+<p id="ad_msg" style="font-size:.82rem;margin:8px 0 0"></p>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+<input id="ad_email" class="lgfield" type="email" placeholder="Correo del nuevo administrador">
+<input id="ad_name" class="lgfield" placeholder="Nombre o apodo (opcional)">
+<button class="primary" onclick="window.__addAdmin()">➕ Agregar administrador</button>
+</div>
+</div></div>
+
+<script type="module">
+/* ============================================================
+   1) CONFIGURACIÓN DE TU PROYECTO FIREBASE (ya puesta)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCGy3O0fOL_WGLvwneLHv33gogajgFyGow",
+  authDomain: "campeonato-c5551.firebaseapp.com",
+  projectId: "campeonato-c5551",
+  storageBucket: "campeonato-c5551.firebasestorage.app",
+  messagingSenderId: "145947363379",
+  appId: "1:145947363379:web:f48d93e44254c3b51d7b46"
+};
+/* 2) UID del DUEÑO (solo tú): puede todo. Esto es lo ÚNICO fijo aquí. */
+const OWNER_UID = "MjaMAbsy71Sot9Ve5OgkvaAJnQ42";
+const OWNER_EMAIL = "cesardsem@gmail.com";
+/* Los administradores YA NO se ponen aquí: se agregan/quitan desde el
+   botón "👥 Administradores" dentro de la app (se guardan en Firebase). */
+/* ============================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const docRef=doc(db,"campeonato","estado");
+
+const $=id=>document.getElementById(id);
+const AG='__AG__',NA='__NA__';
+const ROUNDS=[
+ {t:"Primera Ronda",m:[
+  {h:0,a:1,ini:"11:30",fin:"11:40"},{h:2,a:3,ini:"11:40",fin:"11:50"},{h:0,a:2,ini:"11:50",fin:"12:00"},
+  {h:1,a:3,ini:"12:00",fin:"12:10"},{h:0,a:3,ini:"12:10",fin:"12:20"},{h:1,a:2,ini:"12:20",fin:"12:30"}
+ ]},
+ {t:"Segunda Ronda",m:[
+  {h:1,a:3,ini:"12:30",fin:"12:40"},{h:0,a:2,ini:"12:40",fin:"12:50"},{h:0,a:3,ini:"12:50",fin:"13:00"},
+  {h:1,a:2,ini:"13:00",fin:"13:10"},{h:0,a:1,ini:"13:10",fin:"13:20"},{h:2,a:3,ini:"13:20",fin:"13:30"}
+ ]}
+];
+const DEFT=[{name:"Equipo A",players:[]},{name:"Equipo B",players:[]},{name:"Equipo C",players:[]},{name:"Equipo D",players:[]}];
+const esc=s=>(s+'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pid=(r,k)=>'p'+(r*6+k+1);
+function eachMatch(cb){ROUNDS.forEach((R,r)=>R.m.forEach((mt,k)=>cb(mt,r,k,pid(r,k))))}
+function msg(t){$('msg').textContent=t||''}
+const nameOf=p=>p===AG?'Autogol':p===NA?'Sin especificar':esc(p);
+function normE(arr){const o=[];(arr||[]).forEach(e=>{if(!e||!e.p)return;const g=(e.g&&e.g>1)?e.g:1;for(let i=0;i<g;i++)o.push({p:e.p})});return o}
+function defaultState(){return{teams:DEFT.map(t=>({name:t.name,players:[]})),matches:{},history:[],teamEdit:true,adminPlayers:false,admins:[],adminLabels:{}}}
+function normState(s){try{if(s){let teams=null;if(Array.isArray(s.teams)&&s.teams.length===4){teams=s.teams.map(t=>({name:t.name||'',players:Array.isArray(t.players)?t.players.slice():[]}))}else if(Array.isArray(s.teamNames)&&s.teamNames.length===4){teams=s.teamNames.map((n,i)=>({name:n||'',players:(s.players&&Array.isArray(s.players[i]))?s.players[i].slice():[]}))}if(teams){const matches=s.matches||{};Object.keys(matches).forEach(k=>{const m=matches[k];if(m){m.home=normE(m.home);m.away=normE(m.away)}});const history=(Array.isArray(s.history)?s.history:[]).map(c=>Object.assign({},c,{home:normE(c.home),away:normE(c.away)}));return{teams,matches,history,teamEdit:s.teamEdit!==false,adminPlayers:s.adminPlayers===true,admins:Array.isArray(s.admins)?s.admins.slice():[],adminLabels:(s.adminLabels&&typeof s.adminLabels==='object')?s.adminLabels:{}}}}}catch(e){}return defaultState()}
+
+let state=defaultState(),editingId=null,ED=null;
+let currentUser=null,unlocked=false,isOwner=false;
+function canNames(){return isOwner||!!state.teamEdit}
+function canPlayers(){return isOwner||(unlocked&&!!state.adminPlayers)}
+function recomputeRole(){isOwner=!!(currentUser&&currentUser.uid===OWNER_UID);unlocked=!!(currentUser&&(isOwner||(state.admins||[]).includes((currentUser.email||'').toLowerCase())))}
+const modalOpen=()=>!!document.querySelector('.modal.open');
+
+/* ---------- posiciones ---------- */
+function stats(){const T=state.teams.map((t,i)=>({i,n:t.name||('Equipo '+(i+1)),pj:0,pg:0,pe:0,pp:0,gf:0,gc:0}));eachMatch((mt,r,k,id)=>{const m=state.matches[id];if(!m||!m.played)return;const hs=m.hs|0,as=m.as|0,H=T[mt.h],A=T[mt.a];H.pj++;A.pj++;H.gf+=hs;H.gc+=as;A.gf+=as;A.gc+=hs;if(hs>as){H.pg++;A.pp++}else if(hs<as){A.pg++;H.pp++}else{H.pe++;A.pe++}});T.forEach(t=>{t.dg=t.gf-t.gc;t.pts=t.pg*2+t.pe});T.sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.n.localeCompare(b.n));return T}
+function renderStandings(){const tb=$('standings');tb.innerHTML='';const T=stats();const anyPlayed=T.some(t=>t.pj>0);T.forEach((t,idx)=>{const last=idx===T.length-1;const cls=anyPlayed?(idx===0?'p1':(idx===1?'p2':(last?'plast':''))):'';const desc=(anyPlayed&&last)?' <span class="desc">⬇ descenso</span>':'';const champ=(anyPlayed&&idx===0)?' <span class="champ">🏆 campeón</span>':'';const tr=document.createElement('tr');if(cls)tr.className=cls;tr.innerHTML='<td class="name"><span class="pos">'+(idx+1)+'</span>'+esc(t.n)+champ+desc+'</td><td class="pts">'+t.pts+'</td><td>'+t.pj+'</td><td>'+t.pg+'</td><td>'+t.pe+'</td><td>'+t.pp+'</td><td>'+t.gf+'</td><td>'+t.gc+'</td><td>'+(t.dg>0?'+':'')+t.dg+'</td>';tb.appendChild(tr)});let d=0;eachMatch((mt,r,k,id)=>{if(state.matches[id]&&state.matches[id].played)d++});$('prog').textContent='· '+d+'/12 jugados'}
+function renderScorers(){const gf={};stats().forEach(t=>{gf[t.i]=t.gf});const map={};eachMatch((mt,r,k,id)=>{const m=state.matches[id];if(!m)return;[[m.home,mt.h],[m.away,mt.a]].forEach(([evs,ti])=>{(evs||[]).forEach(e=>{if(e.p===AG||e.p===NA||!e.p)return;const key=ti+'|'+e.p;map[key]=map[key]||{name:e.p,teamIdx:ti,team:state.teams[ti].name||('Equipo '+(ti+1)),g:0,mset:{}};map[key].g+=1;map[key].mset[id]=1})})});const arr=Object.values(map).filter(x=>x.g>0);arr.forEach(x=>{x.tgf=gf[x.teamIdx]||0;x.mp=Object.keys(x.mset).length});arr.sort((a,b)=>b.g-a.g||b.tgf-a.tgf||b.mp-a.mp||a.name.localeCompare(b.name));let rk=0,prev=null;arr.forEach(x=>{if(!(prev&&prev.g===x.g&&prev.tgf===x.tgf&&prev.mp===x.mp))rk++;x.rank=rk;prev=x});const counts={};arr.forEach(x=>{counts[x.g]=(counts[x.g]||0)+1});const el=$('scorers');if(!arr.length){el.innerHTML='<div class="empty">Aún no hay goleadores registrados.</div>';return}el.innerHTML='';arr.forEach(x=>{const tied=counts[x.g]>1;const paren=tied?' <span style="color:var(--muted);font-size:.78rem">(equipo: '+x.tgf+')</span>':'';const r=document.createElement('div');r.className='row';r.innerHTML='<span>'+(x.rank===1?'🥇 ':x.rank===2?'🥈 ':x.rank===3?'🥉 ':x.rank+'. ')+esc(x.name)+' <span style="color:var(--muted);font-size:.82rem">('+esc(x.team)+')</span>'+paren+'</span><span class="g">⚽ '+x.g+' <span style="color:var(--muted);font-size:.7rem;font-weight:600">· en '+x.mp+(x.mp===1?' partido':' partidos')+'</span></span>';el.appendChild(r)});const hint=document.createElement('p');hint.className='hint';hint.style.margin='8px 0 0';hint.textContent='Desempate: goles → goles del equipo → partidos en los que anotó.';el.appendChild(hint)}
+const KITS=[{body:'#f2f2f2',stripe:null},{body:'#0e1a40',stripe:'#d4162b'},{body:'#d50b2b',stripe:null},{body:'#7db6e8',stripe:null}];
+function jerseySvg(i){const k=KITS[i]||{body:'#888'};const st=k.stripe?'<rect x="10.5" y="8.6" width="3" height="12.2" fill="'+k.stripe+'"/><rect x="9.7" y="8.6" width="0.8" height="12.2" fill="#fff"/><rect x="13.5" y="8.6" width="0.8" height="12.2" fill="#fff"/>':'';return '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px" aria-hidden="true"><path d="M8.6 3 L4 5.6 L5.7 9.8 L8 8.7 V20.8 H16 V8.7 L18.3 9.8 L20 5.6 L15.4 3 C15.4 5 8.6 5 8.6 3 Z" fill="'+k.body+'" stroke="#00000055" stroke-width="0.6" stroke-linejoin="round"/>'+st+'</svg>'}
+function crestSvg(i){const k=KITS[i]||{body:'#888'};return '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px" aria-hidden="true"><path d="M12 2.2 L20 5 V11 C20 16.2 16.3 20 12 21.8 C7.7 20 4 16.2 4 11 V5 Z" fill="'+k.body+'" stroke="#00000066" stroke-width="0.9" stroke-linejoin="round"/></svg>'}
+function renderRosterView(){const el=$('rosterView');el.innerHTML='';state.teams.forEach((t,i)=>{const d=document.createElement('div');d.className='t';const nm=esc(t.name||('Equipo '+(i+1)));const pls=(t.players||[]).filter(Boolean);const jer=jerseySvg(i);d.innerHTML='<div class="tn">'+nm+' '+crestSvg(i)+'</div>'+(pls.length?'<ol>'+pls.map(p=>'<li>'+esc(p)+' '+jer+'</li>').join('')+'</ol>':'<div class="none">Sin jugadores registrados</div>');el.appendChild(d)})}
+
+/* ---------- partidos ---------- */
+function scorerLines(evs){return (evs||[]).map(e=>'⚽ '+nameOf(e.p)).join('<br>')}
+function renderFixtures(){const el=$('fixtures');el.innerHTML='';ROUNDS.forEach((R,r)=>{const d=document.createElement('div');d.className='jor';d.innerHTML='<h3>'+esc(R.t)+'</h3>';R.m.forEach((mt,k)=>{const id=pid(r,k);const row=document.createElement('div');row.className='match';if(editingId===id){buildEditor(row,id,mt)}else{const m=state.matches[id],hN=esc(state.teams[mt.h].name||('Equipo '+(mt.h+1))),aN=esc(state.teams[mt.a].name||('Equipo '+(mt.a+1)));const played=m&&m.played;row.innerHTML='<div class="side home"><div class="tname">'+hN+'</div><div class="gl">'+(played?scorerLines(m.home):'')+'</div></div><div class="ctr"><div class="tm">'+esc(mt.ini)+'–'+esc(mt.fin)+'</div><div class="score'+(played?'':' none')+'">'+(played?(m.hs|0)+' – '+(m.as|0):'– : –')+'</div></div><div class="side away"><div class="tname">'+aN+'</div><div class="gl">'+(played?scorerLines(m.away):'')+'</div></div>';if(unlocked){const b=document.createElement('button');b.className='enbtn primary';b.textContent=played?'✏️ Editar':'✏️ Habilitar y cargar';b.onclick=()=>{editingId=id;renderFixtures()};row.querySelector('.ctr').appendChild(b)}}d.appendChild(row)});el.appendChild(d)})}
+function optionsFor(ti,sel){const s=document.createElement('select');s.className='gsel';const o0=document.createElement('option');o0.value='';o0.textContent='— elegir —';s.appendChild(o0);(state.teams[ti].players||[]).forEach(pl=>{const o=document.createElement('option');o.value=pl;o.textContent=pl;s.appendChild(o)});const oa=document.createElement('option');oa.value=AG;oa.textContent='Autogol';s.appendChild(oa);const on=document.createElement('option');on.value=NA;on.textContent='Sin especificar';s.appendChild(on);s.value=sel||'';return s}
+function goalRow(ti,idx,sel){const r=document.createElement('div');r.className='goalrow';const lab=document.createElement('span');lab.className='glab';lab.textContent='Gol '+(idx+1);r.appendChild(lab);r.appendChild(optionsFor(ti,sel));return r}
+function setRows(container,n,ti){const vals=[...container.querySelectorAll('.gsel')].map(s=>s.value);container.innerHTML='';if(n<=0){container.innerHTML='<div class="noneg">Sin goles.</div>';return}for(let i=0;i<n;i++)container.appendChild(goalRow(ti,i,vals[i]||''))}
+function buildEditor(row,id,mt){const m=state.matches[id]||{},hN=esc(state.teams[mt.h].name||('Equipo '+(mt.h+1))),aN=esc(state.teams[mt.a].name||('Equipo '+(mt.a+1)));const ed=document.createElement('div');ed.className='editor';ed.innerHTML='<div class="ttl">'+hN+' <span class="vs">vs</span> '+aN+'</div><div class="tmttl">🕑 '+esc(mt.ini)+' – '+esc(mt.fin)+'</div><div class="scoreRow"><input class="ed_hs" type="number" min="0" max="99" inputmode="numeric"><span class="vs">–</span><input class="ed_as" type="number" min="0" max="99" inputmode="numeric"></div><p class="sumhint">Primero el marcador. Luego elige quién hizo cada gol — una fila por gol (repite el nombre si metió varios).</p><div class="cols"><div class="col"><h4>Goles · '+hN+'</h4><div class="ed_home"></div></div><div class="col"><h4>Goles · '+aN+'</h4><div class="ed_away"></div></div></div><div class="edacts"><button class="ed_cancel">Cancelar</button><button class="primary ed_save">💾 Guardar</button></div>';row.appendChild(ed);const q=s=>ed.querySelector(s);ED={id,mt,hs:q('.ed_hs'),as:q('.ed_as'),home:q('.ed_home'),away:q('.ed_away')};const hs=m.hs!=null?m.hs:0,as=m.as!=null?m.as:0;ED.hs.value=m.hs!=null?m.hs:'';ED.as.value=m.as!=null?m.as:'';setRows(ED.home,hs,mt.h);(m.home||[]).forEach((e,i)=>{const s=ED.home.querySelectorAll('.gsel')[i];if(s)s.value=e.p});setRows(ED.away,as,mt.a);(m.away||[]).forEach((e,i)=>{const s=ED.away.querySelectorAll('.gsel')[i];if(s)s.value=e.p});ED.hs.addEventListener('input',()=>setRows(ED.home,Math.max(0,Math.min(99,parseInt(ED.hs.value)||0)),mt.h));ED.as.addEventListener('input',()=>setRows(ED.away,Math.max(0,Math.min(99,parseInt(ED.as.value)||0)),mt.a));q('.ed_cancel').onclick=()=>{editingId=null;ED=null;renderFixtures()};q('.ed_save').onclick=()=>saveMatch(id,mt)}
+function collectGoals(container){return [...container.querySelectorAll('.gsel')].map(s=>({p:s.value||NA}))}
+async function saveMatch(id,mt){if(!ED)return;const hs=Math.max(0,parseInt(ED.hs.value)||0),as=Math.max(0,parseInt(ED.as.value)||0);const home=collectGoals(ED.home),away=collectGoals(ED.away);state.matches[id]={played:true,hs,as,home,away};const hN=state.teams[mt.h].name||('Equipo '+(mt.h+1)),aN=state.teams[mt.a].name||('Equipo '+(mt.a+1));const num=parseInt(id.slice(1));state.history.push({id:Date.now()+''+Math.floor(Math.random()*1000),ts:Date.now(),by:(currentUser&&(currentUser.email||currentUser.uid))||'organizador',pnum:num,ini:mt.ini,fin:mt.fin,hName:hN,aName:aN,hs,as,home,away});if(state.history.length>300)state.history=state.history.slice(-300);editingId=null;ED=null;renderAll();await save('✅ '+hN+' '+hs+'–'+as+' '+aN+' · guardado')}
+
+/* ---------- historial ---------- */
+window.__openHist=()=>{const el=$('histList');const h=state.history.slice().reverse();if(!h.length){el.innerHTML='<div class="empty">Todavía no hay cambios guardados.</div>'}else{el.innerHTML='';h.forEach(c=>{const d=document.createElement('div');d.className='h';const when=new Date(c.ts).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});const sc=l=>(l&&l.length)?l.map(e=>nameOf(e.p)).join(', '):'—';d.innerHTML='<div class="when">🕑 '+esc(when)+' · ✍️ '+esc(c.by||'—')+'</div><div class="lab">P'+(c.pnum||'?')+(c.ini?' ('+esc(c.ini)+')':'')+' · '+esc(c.hName)+' '+(c.hs|0)+'–'+(c.as|0)+' '+esc(c.aName)+'</div><div class="det">⚽ '+esc(c.hName)+': '+sc(c.home)+' &nbsp;|&nbsp; '+esc(c.aName)+': '+sc(c.away)+'</div>';el.appendChild(d)})}$('historyModal').classList.add('open')};
+window.__closeHist=()=>$('historyModal').classList.remove('open');
+
+/* ---------- equipos / jugadores ---------- */
+window.__openRoster=()=>{const b=$('rosterBody');b.innerHTML='';const cn=canNames(),cp=canPlayers();state.teams.forEach((t,i)=>{const box=document.createElement('div');box.className='team';box.innerHTML='<input class="tn" data-tn="'+i+'" maxlength="22" value="'+esc(t.name)+'"'+(cn?'':' disabled')+'><div class="pc" data-pc="'+i+'"></div>'+(cp?'<button type="button" data-add="'+i+'">+ Agregar jugador</button>':'');b.appendChild(box);const pc=box.querySelector('.pc');(t.players||[]).forEach(pl=>pc.appendChild(rosterPlayer(pl,cp)));if(cp)box.querySelector('[data-add]').onclick=()=>pc.appendChild(rosterPlayer('',true))});const h=document.querySelector('#rosterModal h2');if(h)h.textContent=cp?'⚙️ Equipos y jugadores':'✏️ Nombres de equipos';$('rosterModal').classList.add('open')};
+function rosterPlayer(name,editable){const d=document.createElement('div');d.className='pl';const inp=document.createElement('input');inp.value=name;inp.maxLength=24;inp.placeholder='Nombre del jugador';if(!editable)inp.disabled=true;d.appendChild(inp);if(editable){const rm=document.createElement('button');rm.type='button';rm.textContent='✕';rm.onclick=()=>d.remove();d.appendChild(rm)}return d}
+window.__closeRoster=()=>$('rosterModal').classList.remove('open');
+window.__saveRoster=async()=>{const b=$('rosterBody');const cn=canNames(),cp=canPlayers();for(let i=0;i<4;i++){if(cn){const nm=(b.querySelector('[data-tn="'+i+'"]').value||'').trim()||('Equipo '+(i+1));state.teams[i].name=nm}if(cp){const pls=[...b.querySelector('[data-pc="'+i+'"]').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);state.teams[i].players=pls}}$('rosterModal').classList.remove('open');renderAll();await save('✅ Guardado')};
+
+/* ---------- login / crear cuenta / recuperar ---------- */
+let authMode='login';
+function isApproved(em){return (state.admins||[]).includes(em)}
+function setAuthMode(m){authMode=m;$('lg_msg').textContent='';const T={login:'🔑 Entrar',signup:'🆕 Crear cuenta de administrador',reset:'🔑 Recuperar contraseña'};$('lg_title').textContent=T[m]||T.login;$('lg_pass').style.display=(m==='reset')?'none':'';$('lg_main').textContent=(m==='signup')?'Crear cuenta':(m==='reset')?'Enviar enlace':'Entrar';const H={login:'',signup:'Usa el correo que el organizador registró como administrador.',reset:'Te llegará un enlace a tu correo para poner una contraseña nueva.'};$('lg_hint').textContent=H[m]||'';const L=$('lg_links');L.innerHTML='';const link=(txt,mode)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>setAuthMode(mode);return b};if(m==='login'){L.appendChild(link('🆕 Crear cuenta nueva','signup'));L.appendChild(link('🔑 ¿Olvidé mi contraseña?','reset'))}else{L.appendChild(link('← Volver a entrar','login'))}}
+window.__openLogin=()=>{$('lg_email').value='';$('lg_pass').value='';setAuthMode('login');$('loginModal').classList.add('open');setTimeout(()=>$('lg_email').focus(),50)};
+window.__closeLogin=()=>$('loginModal').classList.remove('open');
+async function doLogin(){const em=($('lg_email').value||'').trim().toLowerCase(),pw=$('lg_pass').value;if(!em||!pw){$('lg_msg').textContent='Completa correo y contraseña.';return}$('lg_msg').textContent='Entrando…';try{await signInWithEmailAndPassword(auth,em,pw);window.__closeLogin();msg('Sesión iniciada.')}catch(e){$('lg_msg').textContent='No se pudo entrar: '+(e.code||e.message||'')}}
+async function doSignup(){const em=($('lg_email').value||'').trim().toLowerCase(),pw=$('lg_pass').value;if(!em||!pw){$('lg_msg').textContent='Completa correo y contraseña (mín. 6 caracteres).';return}if(!isApproved(em)){$('lg_msg').textContent='⚠️ Ese correo no está autorizado. Pídele al organizador que te agregue como administrador primero.';return}$('lg_msg').textContent='Creando cuenta…';try{await createUserWithEmailAndPassword(auth,em,pw);window.__closeLogin();msg('✅ Cuenta creada. Ya puedes cargar marcadores.')}catch(e){$('lg_msg').textContent='No se pudo crear: '+(e.code||e.message||'')}}
+async function doReset(){const em=($('lg_email').value||'').trim().toLowerCase();if(!em){$('lg_msg').textContent='Escribe tu correo arriba.';return}if(!isApproved(em)){$('lg_msg').textContent='⚠️ Ese correo no es de un administrador registrado.';return}$('lg_msg').textContent='Enviando…';try{await sendPasswordResetEmail(auth,em);$('lg_msg').textContent='📧 Enviamos un enlace a '+em+'. Revisa tu correo (y la carpeta de spam).'}catch(e){$('lg_msg').textContent='No se pudo enviar: '+(e.code||e.message||'')}}
+function doAuthMain(){if(authMode==='signup')doSignup();else if(authMode==='reset')doReset();else doLogin()}
+$('lg_main').onclick=doAuthMain;
+$('lg_pass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuthMain()});
+
+/* ---------- gestión de administradores (solo dueño) ---------- */
+window.__openAdmin=()=>{renderAdminList();$('ad_email').value='';$('ad_name').value='';$('adminModal').classList.add('open')};
+window.__closeAdmin=()=>$('adminModal').classList.remove('open');
+function renderAdminList(){const el=$('adminList');el.innerHTML='';const ids=state.admins||[];if(!ids.length){el.innerHTML='<p class="hint" style="margin:0">Aún no hay administradores. Solo tú (dueño) puede editar.</p>';return}ids.forEach(em=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px';const lab=(state.adminLabels&&state.adminLabels[em])||em;const info=document.createElement('span');info.style.minWidth='0';info.innerHTML='<b>'+esc(lab)+'</b><br><span style="font-size:.68rem;color:var(--muted);word-break:break-all">'+esc(em)+'</span>';row.appendChild(info);const rm=document.createElement('button');rm.textContent='✕ Quitar';rm.onclick=async()=>{state.admins=(state.admins||[]).filter(x=>x!==em);if(state.adminLabels)delete state.adminLabels[em];renderAdminList();const ok=await save();$('ad_msg').textContent=ok?('🗑️ '+em+' quitado.'):'⚠️ No se pudo guardar el cambio.'};row.appendChild(rm);el.appendChild(row)})}
+window.__addAdmin=async()=>{const em=($('ad_email').value||'').trim().toLowerCase();const nm=($('ad_name').value||'').trim();if(!em||em.indexOf('@')<1){$('ad_msg').textContent='⚠️ Escribe un correo válido.';return}if(currentUser&&em===(currentUser.email||'').toLowerCase()){$('ad_msg').textContent='Ese es tu propio correo (dueño).';return}state.admins=state.admins||[];if(!state.admins.includes(em))state.admins.push(em);state.adminLabels=state.adminLabels||{};state.adminLabels[em]=nm||em;$('ad_email').value='';$('ad_name').value='';renderAdminList();const ok=await save();$('ad_msg').textContent=ok?('✅ '+em+' agregado. Ya puede crear su cuenta.'):'⚠️ No se guardó en Firebase. Revisa que pegaste las reglas y que hiciste la migración (⚙️ Equipos → Guardar).'};
+
+/* ---------- barra ---------- */
+function mkDanger(label,question,action){const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{if(window.confirm(question))await action()};return b}
+function copyMyId(){const em=currentUser&&currentUser.email;if(!em){msg('Primero inicia sesión.');return}try{navigator.clipboard&&navigator.clipboard.writeText(em)}catch(e){}msg('📋 Tu correo: '+em+' — dáselo al organizador para que te agregue.')}
+function renderActs(){const a=$('acts');a.innerHTML='';const hist=document.createElement('button');hist.textContent='📜 Historial';hist.onclick=window.__openHist;a.appendChild(hist);if(canNames()||canPlayers()){const te=document.createElement('button');te.textContent=unlocked?'⚙️ Equipos':'✏️ Nombres de equipos';te.onclick=window.__openRoster;a.appendChild(te)}if(unlocked){$('role').innerHTML='<span class="pill live">'+(isOwner?'👑 Dueño':'✏️ Admin')+' · 🟢 en vivo</span>';if(isOwner){const tn=document.createElement('button');tn.textContent=(state.teamEdit?'🔓':'🔒')+' Nombres: '+(state.teamEdit?'abiertos':'bloqueados');tn.onclick=async()=>{state.teamEdit=!state.teamEdit;renderActs();await save(state.teamEdit?'🔓 Edición de nombres activada':'🔒 Edición de nombres bloqueada')};a.appendChild(tn);const tp=document.createElement('button');tp.textContent=(state.adminPlayers?'🔓':'🔒')+' Admins→jugadores';tp.onclick=async()=>{state.adminPlayers=!state.adminPlayers;renderActs();await save(state.adminPlayers?'🔓 Admins pueden editar jugadores':'🔒 Admins no editan jugadores')};a.appendChild(tp);const adm=document.createElement('button');adm.textContent='👥 Administradores';adm.onclick=window.__openAdmin;a.appendChild(adm);a.appendChild(mkDanger('🧹 Limpiar historial','¿Borrar TODO el historial de cambios?\n\nEsta acción no se puede deshacer.',async()=>{state.history=[];if(modalOpen())window.__openHist();await save('🧹 Historial limpiado')}));a.appendChild(mkDanger('♻️ Reiniciar marcadores','¿Reiniciar TODOS los marcadores a cero?\n\nEsta acción no se puede deshacer.',async()=>{state.matches={};editingId=null;ED=null;renderAll();await save('♻️ Marcadores reiniciados')}))}const sal=document.createElement('button');sal.textContent='Cerrar sesión';sal.onclick=()=>signOut(auth);a.appendChild(sal)}else{$('role').innerHTML='<span class="pill">👁️ Solo lectura · 🟢 en vivo</span>';if(currentUser){const mid=document.createElement('button');mid.textContent='📋 Mi correo';mid.onclick=copyMyId;a.appendChild(mid);const sal=document.createElement('button');sal.textContent='Cerrar sesión';sal.onclick=()=>signOut(auth);a.appendChild(sal)}else{const org=document.createElement('button');org.textContent='🔑 Soy organizador';org.onclick=window.__openLogin;a.appendChild(org)}}}
+
+function toDoc(st){const pl={};st.teams.forEach((t,i)=>{pl[i]=(t.players||[]).slice()});return{teamNames:st.teams.map(t=>t.name),players:pl,matches:st.matches,history:st.history,teamEdit:!!st.teamEdit,adminPlayers:!!st.adminPlayers,admins:(st.admins||[]).slice(),adminLabels:st.adminLabels||{}}}
+async function save(note){try{msg('Guardando…');await setDoc(docRef,JSON.parse(JSON.stringify(toDoc(state))));msg(note||'✅ Guardado');return true}catch(e){const code=(e&&e.code)||(e&&e.message)||(''+e);msg('⚠️ No se pudo guardar: '+code);try{alert('⚠️ No se guardó.\n\nError: '+code+'\n\nTu sesión: '+(currentUser?('CONECTADO\ncorreo: '+(currentUser.email||'(sin correo)')+'\nuid: '+currentUser.uid+'\n¿es el dueño?: '+(currentUser.uid===OWNER_UID?'SÍ':'NO')):'NO estás conectado (visitante)'))}catch(_){}return false}}
+
+function renderAll(){renderStandings();renderScorers();renderRosterView();renderFixtures()}
+function setupCollapse(){document.querySelectorAll('.collapsible').forEach(sec=>{const key='camp_col_'+sec.dataset.key;try{if(localStorage.getItem(key)==='1')sec.classList.add('collapsed')}catch(e){}sec.querySelector('.chead').addEventListener('click',()=>{sec.classList.toggle('collapsed');try{localStorage.setItem(key,sec.classList.contains('collapsed')?'1':'0')}catch(e){}})})}
+renderAll();renderActs();setupCollapse();
+
+/* ---------- sesión: decide si eres el organizador autorizado ---------- */
+onAuthStateChanged(auth,user=>{currentUser=user;recomputeRole();if(!unlocked){editingId=null;ED=null}renderActs();if(!modalOpen())renderFixtures();if(user&&!unlocked)msg('Entraste. Pídele acceso al organizador con tu correo (botón "📋 Mi correo").')});
+
+/* ---------- TIEMPO REAL: Firestore empuja los cambios a todos ---------- */
+onSnapshot(docRef,snap=>{
+  state = snap.exists()? normState(snap.data()) : defaultState();
+  recomputeRole();
+  if(!unlocked){editingId=null;ED=null}
+  renderStandings();renderScorers();renderRosterView();renderActs();
+  if($('adminModal').classList.contains('open'))renderAdminList();
+  if(editingId===null && !modalOpen()) renderFixtures();
+},err=>{msg('⚠️ No conecta con la base de datos. ('+err.code+')')});
+</script>
+</body>
+</html>
